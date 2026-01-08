@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Connect - Virtual Classroom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .auth-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .auth-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .auth-btn.register {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .auth-btn.register:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .bandwidth-info {
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2e7d32;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .lecture-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-placeholder {
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            height: 300px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .low-bandwidth-mode {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff9800;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .control-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: #4CAF50;
+        }
+
+        .slide-content {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 2px dashed #ddd;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-panel, .resources-panel, .interactive-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .chat-messages {
+            height: 150px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .message {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .resource-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .download-size {
+            font-size: 12px;
+            color: #666;
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .poll-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .poll-option {
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .poll-option input {
+            margin-right: 8px;
+        }
+
+        .bottom-controls {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-usage {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .offline-indicator {
+            background: #ff5722;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .offline-indicator.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .bottom-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .feature-highlight {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <!-- Auth Buttons -->
+            <div class="auth-buttons">
+                <button class="auth-btn" onclick="showLogin()">🔐 Login</button>
+                <button class="auth-btn register" onclick="showRegister()">📝 Register</button>
+            </div>
+            
+            <div class="logo">
+                <div class="logo-icon">RC</div>
+                <div>
+                    <h1>Rural Connect</h1>
+                    <p>Low-Bandwidth Virtual Classroom</p>
+                </div>
+            </div>
+            
+            <div class="connection-status">
+                <div class="status-dot"></div>
+                <span>Connected - Optimized for 2G/3G</span>
+                <div class="offline-indicator" id="offlineIndicator">Offline Mode Active</div>
+            </div>
+            
+            <div class="bandwidth-info">
+                📶 Auto-optimized for low bandwidth | 📱 Mobile-friendly | 💾 Data-efficient
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Lecture Area -->
+            <div class="lecture-area">
+                <div class="video-placeholder">
+                    <div class="low-bandwidth-mode">Audio-First Mode</div>
+                    <div style="font-size: 48px; margin-bottom: 10px;">🎧</div>
+                    <h3>AI & Machine Learning Basics</h3>
+                    <p>Dr. Priya Sharma - IIT Delhi</p>
+                    <div style="margin-top: 15px; font-size: 14px; color: #666;">
+                        Slide 3/15 - Neural Networks Introduction
+                    </div>
+                </div>
+
+                <div class="audio-controls">
+                    <button class="control-btn active" onclick="toggleAudio()">🎵 Audio ON</button>
+                    <button class="control-btn" onclick="toggleSlides()">📊 Show Slides</button>
+                    <button class="control-btn" onclick="toggleRecord()">⏺️ Record</button>
+                    <button class="control-btn" onclick="toggleOffline()">💾 Offline Mode</button>
+                </div>
+
+                <div class="slide-content">
+                    <h3>Neural Network Fundamentals</h3>
+                    <p>• Input Layer → Hidden Layers → Output Layer</p>
+                    <p>• Weights and Biases optimization</p>
+                    <p>• Activation Functions (ReLU, Sigmoid)</p>
+                    <div style="margin-top: 15px; font-size: 12px; color: #888;">
+                        Text-optimized for 2G speeds | Full slides available offline
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Chat Panel -->
+                <div class="chat-panel">
+                    <div class="panel-title">💬 Live Discussion</div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+                            <strong>Raj (Student):</strong> Can you explain backpropagation?
+                        </div>
+                        <div class="message">
+                            <strong>Dr. Sharma:</strong> Sure! I'll cover that in next slide
+                        </div>
+                        <div class="message">
+                            <strong>Priya (Student):</strong> Audio is clear! 👍
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" placeholder="Type message..." id="chatInput">
+                        <button class="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Elements -->
+                <div class="interactive-panel">
+                    <div class="panel-title">📊 Live Poll</div>
+                    <div class="poll-container">
+                        <p><strong>Which activation function is most common?</strong></p>
+                        <div class="poll-option">
+                            <input type="radio" name="poll" value="relu"> ReLU
+                        </div>
+                        <div class="poll-option">
+                            <input type="radio" name="poll" value="sigmoid"> Sigmoid
+                        </div>
+                        <div class="poll-option">
+                            <input type="radio" name="poll" value="tanh"> Tanh
+                        </div>
+                        <button class="control-btn" style="margin-top: 10px;" onclick="submitPoll()">Submit Vote</button>
+                    </div>
+                </div>
+
+                <!-- Resources Panel -->
+                <div class="resources-panel">
+                    <div class="panel-title">📚 Download Materials</div>
+                    <div class="resource-item">
+                        <div>
+                            <div>Lecture Notes (Text)</div>
+                            <span class="download-size">45KB</span>
+                        </div>
+                        <button class="download-btn" onclick="downloadResource('notes')">Download</button>
+                    </div>
+                    <div class="resource-item">
+                        <div>
+                            <div>Audio Recording</div>
+                            <span class="download-size">2.3MB</span>
+                        </div>
+                        <button class="download-btn" onclick="downloadResource('audio')">Download</button>
+                    </div>
+                    <div class="resource-item">
+                        <div>
+                            <div>Compressed Slides</div>
+                            <span class="download-size">156KB</span>
+                        </div>
+                        <button class="download-btn" onclick="downloadResource('slides')">Download</button>
+                    </div>
+                    
+                    <div class="feature-highlight">
+                        <strong>📱 Smart Features:</strong><br>
+                        • Auto-resume on reconnect<br>
+                        • Offline content sync<br>
+                        • Compressed everything<br>
+                        • Night hours download queue
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="bottom-controls">
+            <div class="data-usage">
+                📊 Session Usage: 3.2MB | 🕒 Remaining: 47 mins | 💾 Offline: 12 lessons cached
+            </div>
+            <div>
+                <button class="control-btn" onclick="switchMode()">Switch to Video Mode</button>
+                <button class="control-btn" onclick="endSession()">End Session</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulate network monitoring
+        let isOnline = true;
+        let dataUsed = 3.2;
+
+        function toggleAudio() {
+            const btn = event.target;
+            if (btn.classList.contains('active')) {
+                btn.innerHTML = '🔇 Audio OFF';
+                btn.classList.remove('active');
+            } else {
+                btn.innerHTML = '🎵 Audio ON';
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleSlides() {
+            const slideContent = document.querySelector('.slide-content');
+            if (slideContent.style.display === 'none') {
+                slideContent.style.display = 'block';
+                event.target.innerHTML = '📊 Hide Slides';
+            } else {
+                slideContent.style.display = 'none';
+                event.target.innerHTML = '📊 Show Slides';
+            }
+        }
+
+        function toggleRecord() {
+            const btn = event.target;
+            if (btn.classList.contains('active')) {
+                btn.innerHTML = '⏺️ Record';
+                btn.classList.remove('active');
+                alert('Recording saved! Download size: ~2MB');
+            } else {
+                btn.innerHTML = '⏹️ Stop Recording';
+                btn.classList.add('active');
+            }
+        }
+
+        function toggleOffline() {
+            const indicator = document.getElementById('offlineIndicator');
+            if (isOnline) {
+                isOnline = false;
+                indicator.classList.add('show');
+                alert('Switched to offline mode. Cached content will be used.');
+            } else {
+                isOnline = true;
+                indicator.classList.remove('show');
+                alert('Back online! Syncing latest content...');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            
+            if (input.value.trim()) {
+                const message = document.createElement('div');
+                message.className = 'message';
+                message.innerHTML = `<strong>You:</strong> ${input.value}`;
+                messages.appendChild(message);
+                messages.scrollTop = messages.scrollHeight;
+                input.value = '';
+                
+                // Simulate data usage
+                dataUsed += 0.01;
+                updateDataUsage();
+            }
+        }
+
+        function submitPoll() {
+            const selected = document.querySelector('input[name="poll"]:checked');
+            if (selected) {
+                alert(`Vote submitted: ${selected.value}. Results: ReLU 67%, Sigmoid 23%, Tanh 10%`);
+            } else {
+                alert('Please select an option first!');
+            }
+        }
+
+        function downloadResource(type) {
+            const sizes = {
+                'notes': '45KB',
+                'audio': '2.3MB', 
+                'slides': '156KB'
+            };
+            alert(`Downloading ${type} (${sizes[type]})... Added to download queue for off-peak hours.`);
+        }
+
+        function switchMode() {
+            alert('Switching to video mode... Note: This will increase data usage significantly. Continue?');
+        }
+
+        function endSession() {
+            alert('Session ended. Total data used: ' + dataUsed.toFixed(1) + 'MB. All content saved offline.');
+        }
+
+        function showLogin() {
+            alert('Login Modal:\n\n📧 Email: student@college.edu\n🔑 Password: ••••••••\n\n[Login] [Forgot Password?]\n\n💡 Quick login for returning users');
+        }
+
+        function showRegister() {
+            alert('Register Modal:\n\n👤 Full Name: _______\n🏫 College: _______\n📧 Email: _______\n📱 Phone: _______\n🔑 Password: _______\n\n[Register] [Already have account?]\n\n💡 Quick setup for new students & educators');
+        }
+
+        function updateDataUsage() {
+            document.querySelector('.data-usage').innerHTML = 
+                `📊 Session Usage: ${dataUsed.toFixed(1)}MB | 🕒 Remaining: ${Math.max(0, 50-Math.floor(dataUsed*10))} mins | 💾 Offline: 12 lessons cached`;
+        }
+
+        // Simulate connection monitoring
+        setInterval(() => {
+            const dot = document.querySelector('.status-dot');
+            const randomSpeed = Math.random();
+            if (randomSpeed < 0.3) {
+                dot.style.background = '#ff5722'; // Poor connection
+            } else if (randomSpeed < 0.7) {
+                dot.style.background = '#ff9800'; // Fair connection  
+            } else {
+                dot.style.background = '#4CAF50'; // Good connection
+            }
+        }, 3000);
+
+        // Enter key for chat
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
